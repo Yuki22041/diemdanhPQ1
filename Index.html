@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Điểm Danh · Apollo PQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#E63946;--red2:#c1121f;--red-soft:#fff0f1;
+  --blue:#1d3557;--blue2:#457b9d;--blue-soft:#eef4f8;
+  --green:#2d9c5f;--green-soft:#edfaf3;
+  --orange:#e07b00;--orange-soft:#fff8ee;
+  --gray:#f4f6f9;--gray2:#e8ecf1;--gray3:#c5cdd8;
+  --text:#1a2535;--text2:#5a6a7e;--text3:#9aaab8;
+  --white:#ffffff;
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.06);
+  --shadow:0 4px 20px rgba(0,0,0,0.09);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.14);
+  --r:16px;--r-sm:10px;--r-xs:6px;
+}
+body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+#loginScreen{
+  background:linear-gradient(145deg,#1a2535 0%,#1d3557 40%,#2c5282 100%);
+  align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden
+}
+#loginScreen::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 20% 50%,rgba(230,57,70,0.15) 0%,transparent 60%),
+             radial-gradient(ellipse at 80% 20%,rgba(69,123,157,0.2) 0%,transparent 50%);
+}
+.login-wrap{position:relative;z-index:1;width:100%;max-width:400px}
+.login-brand{text-align:center;margin-bottom:32px}
+.login-brand-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,0.15);
+  border-radius:50px;padding:8px 18px;margin-bottom:20px
+}
+.login-brand-pill .brand-dot{width:8px;height:8px;background:var(--red);border-radius:50%;box-shadow:0 0 8px var(--red)}
+.login-brand-pill span{color:rgba(255,255,255,0.9);font-size:12px;font-weight:600;letter-spacing:1px}
+.login-brand h1{color:#fff;font-size:32px;font-weight:800;line-height:1.2;margin-bottom:6px}
+.login-brand p{color:rgba(255,255,255,0.5);font-size:14px}
+.login-card{
+  background:rgba(255,255,255,0.07);backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:24px;padding:32px;animation:fadeUp .5s ease
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.login-label{color:rgba(255,255,255,0.6);font-size:12px;font-weight:600;letter-spacing:.5px;margin-bottom:8px;display:block;text-transform:uppercase}
+.login-input-wrap{position:relative;margin-bottom:16px}
+.login-input-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.5}
+.login-input{
+  width:100%;padding:14px 14px 14px 44px;
+  background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.12);
+  border-radius:var(--r-sm);color:#fff;
+  font-family:'Be Vietnam Pro',sans-serif;font-size:14px;outline:none;transition:all .2s
+}
+.login-input::placeholder{color:rgba(255,255,255,0.3)}
+.login-input:focus{border-color:rgba(230,57,70,0.6);background:rgba(255,255,255,0.12);box-shadow:0 0 0 4px rgba(230,57,70,0.15)}
+.login-btn{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  border:none;border-radius:var(--r-sm);
+  color:#fff;font-family:'Be Vietnam Pro',sans-serif;font-size:15px;font-weight:700;
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 20px rgba(230,57,70,0.4)
+}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(230,57,70,0.5)}
+.login-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.login-error{
+  margin-top:14px;padding:12px 16px;
+  background:rgba(230,57,70,0.15);border:1px solid rgba(230,57,70,0.3);
+  border-radius:var(--r-xs);color:#ff9a9a;font-size:13px;
+  display:none;align-items:center;gap:8px
+}
+.login-error.show{display:flex}
+.topbar{
+  background:var(--white);height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;box-shadow:var(--shadow-sm);
+  position:sticky;top:0;z-index:200
+}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.topbar-logo{
+  width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:15px
+}
+.topbar-name{font-size:15px;font-weight:700;color:var(--text)}
+.topbar-center{font-size:11px;color:var(--text3);font-weight:500}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.user-pill{
+  display:flex;align-items:center;gap:8px;
+  background:var(--gray);border-radius:50px;
+  padding:5px 12px 5px 5px;cursor:pointer;transition:all .2s
+}
+.user-pill:hover{background:var(--red-soft)}
+.u-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--red),var(--blue2));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:11px;font-weight:700
+}
+.u-name{font-size:13px;font-weight:600;color:var(--text)}
+.u-role{font-size:10px;font-weight:700;background:var(--red-soft);color:var(--red);border-radius:4px;padding:2px 7px}
+.btn-logout{
+  width:34px;height:34px;border:none;background:var(--gray);
+  border-radius:var(--r-xs);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text2);transition:all .2s
+}
+.btn-logout:hover{background:var(--red-soft);color:var(--red)}
+.day-banner{
+  background:linear-gradient(135deg,var(--blue),var(--blue2));
+  padding:10px 20px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px
+}
+.day-banner-left{display:flex;align-items:center;gap:10px}
+.day-badge{
+  background:rgba(255,255,255,0.2);border-radius:8px;
+  padding:4px 12px;color:#fff;font-size:13px;font-weight:700
+}
+.day-banner-text{color:rgba(255,255,255,0.9);font-size:13px;font-weight:500}
+.day-banner-sub{color:rgba(255,255,255,0.6);font-size:11px}
+#appScreen{background:var(--gray)}
+.app-body{padding:20px;max-width:1000px;margin:0 auto;width:100%}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.page-title{font-size:22px;font-weight:800;color:var(--text)}
+.page-sub{font-size:13px;color:var(--text2);margin-top:3px;font-weight:400}
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  background:var(--white);border:1.5px solid var(--gray2);
+  border-radius:var(--r-sm);padding:9px 14px;transition:border .2s;min-width:220px
+}
+.search-box:focus-within{border-color:var(--red)}
+.search-box svg{color:var(--text3);flex-shrink:0}
+.search-box input{border:none;outline:none;background:transparent;font-family:'Be Vietnam Pro',sans-serif;font-size:13px;color:var(--text);width:100%}
+.search-box input::placeholder{color:var(--text3)}
+.filter-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.ftab{
+  padding:6px 16px;border-radius:50px;
+  border:1.5px solid var(--gray2);background:var(--white);
+  font-family:'Be Vietnam Pro',sans-serif;font-size:12px;font-weight:600;
+  color:var(--text2);cursor:pointer;transition:all .2s
+}
+.ftab:hover{border-color:var(--red);color:var(--red)}
+.ftab.active{background:var(--red);border-color:var(--red);color:#fff}
+.class-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.class-card{
+  background:var(--white);border-radius:var(--r);padding:20px;cursor:pointer;
+  border:1.5px solid transparent;transition:all .2s;box-shadow:var(--shadow-sm);
+  position:relative;overflow:hidden
+}
+.class-card:hover{border-color:var(--red);transform:translateY(-3px);box-shadow:var(--shadow)}
+.cc-stripe{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r) var(--r) 0 0}
+.stripe-kdg{background:linear-gradient(90deg,#f72585,#b5179e)}
+.stripe-pri{background:linear-gradient(90deg,var(--red),#ff6b35)}
+.stripe-sec{background:linear-gradient(90deg,var(--blue2),#1d3557)}
+.cc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;margin-top:4px}
+.cc-level{font-size:11px;font-weight:700;letter-spacing:.5px;border-radius:var(--r-xs);padding:3px 10px}
+.level-kdg{background:#fff0f8;color:#b5179e}
+.level-pri{background:var(--red-soft);color:var(--red)}
+.level-sec{background:var(--blue-soft);color:var(--blue)}
+.cc-day{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--text2);background:var(--gray);border-radius:var(--r-xs);padding:3px 8px}
+.cc-name{font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px}
+.cc-code{font-size:10px;color:var(--text3);font-family:monospace;margin-bottom:16px}
+.cc-bottom{display:flex;align-items:center;justify-content:space-between}
+.cc-students{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);font-weight:500}
+.cc-arrow{width:28px;height:28px;border-radius:50%;background:var(--gray);display:flex;align-items:center;justify-content:center;transition:all .2s;color:var(--text2)}
+.class-card:hover .cc-arrow{background:var(--red);color:#fff}
+#attendanceScreen{background:var(--gray)}
+.att-topbar{
+  background:var(--white);padding:14px 20px;
+  display:flex;align-items:center;gap:14px;
+  box-shadow:var(--shadow-sm);flex-wrap:wrap;
+  position:sticky;top:0;z-index:200
+}
+.btn-back{
+  display:flex;align-items:center;gap:6px;
+  background:var(--gray);border:none;border-radius:var(--r-xs);
+  padding:8px 14px;font-family:'Be Vietnam Pro',sans-serif;
+  font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .2s
+}
+.btn-back:hover{background:var(--red-soft);color:var(--red)}
+.att-class-info{flex:1;min-width:0}
+.att-class-name{font-size:17px;font-weight:800;color:var(--text);line-height:1.15;word-break:break-word}
+.att-class-code{font-size:11px;color:var(--text3);font-family:monospace}
+.progress-wrap{padding:14px 20px;background:var(--white);border-bottom:1px solid var(--gray2)}
+.progress-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.progress-label{font-size:12px;font-weight:600;color:var(--text2)}
+.progress-pct{font-size:12px;font-weight:700;color:var(--red)}
+.progress-bar-bg{height:6px;background:var(--gray2);border-radius:99px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--red),#ff6b35);border-radius:99px;transition:width .4s ease}
+.stats-row{
+  display:flex;gap:10px;padding:14px 20px;
+  background:var(--white);border-bottom:1px solid var(--gray2);flex-wrap:wrap
+}
+.stat-pill{display:flex;align-items:center;gap:7px;background:var(--gray);border-radius:50px;padding:7px 14px;font-size:12px;font-weight:600;color:var(--text2)}
+.stat-pill .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-total{background:var(--text3)}.dot-present{background:var(--green)}
+.dot-absent{background:var(--red)}.dot-late{background:var(--orange)}.dot-permit{background:var(--blue2)}
+.stat-pill strong{color:var(--text)}
+.stu-list{padding:16px 20px;display:flex;flex-direction:column;gap:10px;max-width:900px;margin:0 auto;width:100%}
+.stu-row{
+  background:var(--white);border-radius:var(--r);padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+  border:1.5px solid transparent;box-shadow:var(--shadow-sm);transition:all .2s
+}
+.stu-row.s-present{border-color:var(--green);background:var(--green-soft)}
+.stu-row.s-absent{border-color:var(--red);background:var(--red-soft)}
+.stu-row.s-late{border-color:var(--orange);background:var(--orange-soft)}
+.stu-row.s-permit{border-color:var(--blue2);background:var(--blue-soft)}
+.stu-num{width:24px;height:24px;border-radius:50%;background:var(--gray);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text3);flex-shrink:0}
+.stu-avatar{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex-shrink:0}
+.stu-info{flex:1;min-width:0}
+.stu-name{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stu-eng{font-size:11px;color:var(--text3);margin-top:1px}
+.stu-btns{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.sbtn{
+  padding:7px 14px;border-radius:50px;
+  border:1.5px solid var(--gray2);background:var(--white);
+  font-family:'Be Vietnam Pro',sans-serif;font-size:11px;font-weight:700;
+  cursor:pointer;transition:all .15s;color:var(--text2);
+  display:flex;align-items:center;gap:4px
+}
+.sbtn:hover{transform:scale(1.05)}
+.sbtn.on-present{background:var(--green);border-color:var(--green);color:#fff}
+.sbtn.on-absent{background:var(--red);border-color:var(--red);color:#fff}
+.sbtn.on-late{background:var(--orange);border-color:var(--orange);color:#fff}
+.sbtn.on-permit{background:var(--blue2);border-color:var(--blue2);color:#fff}
+.stu-note{border:none;border-bottom:1.5px solid var(--gray2);padding:4px 6px;width:110px;flex-shrink:0;font-family:'Be Vietnam Pro',sans-serif;font-size:11px;color:var(--text);outline:none;background:transparent;transition:border .2s}
+.stu-note:focus{border-color:var(--red)}
+.bottom-bar{
+  position:sticky;bottom:0;background:var(--white);
+  padding:14px 20px;box-shadow:0 -4px 24px rgba(0,0,0,0.1);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;z-index:100
+}
+.bottom-left{font-size:13px;color:var(--text2)}
+.bottom-left strong{color:var(--text);font-weight:700}
+.bottom-right{display:flex;gap:10px}
+.btn-all{
+  padding:11px 18px;background:var(--green-soft);
+  border:1.5px solid var(--green);border-radius:var(--r-sm);
+  font-family:'Be Vietnam Pro',sans-serif;font-size:13px;font-weight:700;
+  color:var(--green);cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:6px
+}
+.btn-all:hover{background:var(--green);color:#fff}
+.btn-save{
+  padding:11px 24px;background:linear-gradient(135deg,var(--red),var(--red2));
+  border:none;border-radius:var(--r-sm);
+  font-family:'Be Vietnam Pro',sans-serif;font-size:13px;font-weight:700;
+  color:#fff;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:6px;
+  box-shadow:0 4px 14px rgba(230,57,70,0.35)
+}
+.btn-save:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(230,57,70,0.45)}
+.btn-save:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);
+  z-index:999;display:none;align-items:center;justify-content:center;padding:20px
+}
+.modal-overlay.show{display:flex}
+.modal-box{
+  background:var(--white);border-radius:24px;padding:28px;
+  width:100%;max-width:480px;box-shadow:var(--shadow-lg);
+  animation:fadeUp .3s ease
+}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:17px;font-weight:800;color:var(--text)}
+.modal-close{
+  width:32px;height:32px;border:none;background:var(--gray);
+  border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--text2);font-size:18px;transition:all .2s
+}
+.modal-close:hover{background:var(--red-soft);color:var(--red)}
+.modal-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.modal-text{
+  background:var(--gray);border-radius:var(--r-sm);padding:16px;
+  font-size:14px;font-weight:500;color:var(--text);line-height:1.7;
+  min-height:80px;word-break:break-word;white-space:pre-wrap
+}
+.modal-actions{display:flex;gap:10px;margin-top:16px}
+.btn-copy{
+  flex:1;padding:12px;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  border:none;border-radius:var(--r-sm);
+  font-family:'Be Vietnam Pro',sans-serif;font-size:14px;font-weight:700;
+  color:#fff;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:8px
+}
+.btn-copy:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(230,57,70,0.4)}
+.btn-copy.copied{background:linear-gradient(135deg,var(--green),#1a5e38)}
+.modal-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:8px}
+.overlay{
+  position:fixed;inset:0;background:rgba(255,255,255,0.88);backdrop-filter:blur(4px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;z-index:998;gap:14px
+}
+.overlay.show{display:flex}
+.spinner{width:40px;height:40px;border-radius:50%;border:3px solid var(--gray2);border-top-color:var(--red);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.overlay-text{font-size:13px;font-weight:600;color:var(--text2)}
+.toast{
+  position:fixed;bottom:80px;left:50%;
+  transform:translateX(-50%) translateY(16px);
+  padding:12px 22px;border-radius:50px;
+  font-size:13px;font-weight:600;color:#fff;
+  opacity:0;transition:all .3s;z-index:1000;
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+  box-shadow:var(--shadow-lg)
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#1a7a4a}.toast.err{background:var(--red)}.toast.info{background:var(--blue)}
+.empty{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty svg{margin-bottom:14px;opacity:.4}
+.empty p{font-size:15px;font-weight:600;color:var(--text2)}
+@media (max-width: 640px) {
+  .app-body { padding: 12px; }
+  .topbar { padding: 0 12px; height: 56px; }
+  .topbar-name { font-size: 14px; }
+  .topbar-center { display: none; }
+  .day-banner { padding: 8px 12px; }
+  .day-banner-text { font-size: 12px; }
+  .day-banner-sub { display: none; }
+  .page-header { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+  .page-title { font-size: 18px; line-height: 1.2; }
+  .page-sub { font-size: 12px; }
+  .search-box { min-width: 100%; width: 100%; }
+  .filter-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .filter-tabs::-webkit-scrollbar { display: none; }
+  .ftab { flex: 0 0 auto; font-size: 11px; padding: 6px 12px; }
+  .att-topbar { padding: 10px 12px; gap: 10px; align-items: flex-start; }
+  .btn-back { padding: 7px 10px; font-size: 12px; white-space: nowrap; }
+  .att-class-info { flex: 1; min-width: 0; }
+  .att-class-name { font-size: 16px; line-height: 1.15; word-break: break-word; }
+  .att-class-code { font-size: 10px; }
+  .progress-wrap { padding: 12px; }
+  .stats-row { padding: 12px; gap: 8px; }
+  .stat-pill { padding: 6px 10px; font-size: 11px; }
+  .stu-list { padding: 12px; gap: 8px; }
+  .stu-row { padding: 12px; gap: 10px; align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+  .stu-num { width: 22px; height: 22px; font-size: 10px; margin-top: 1px; flex-shrink: 0; }
+  .stu-avatar { width: 34px; height: 34px; font-size: 13px; border-radius: 10px; flex-shrink: 0; }
+  .stu-info { min-width: 0; flex: 1; }
+  .stu-name { font-size: 13px; line-height: 1.2; }
+  .stu-eng { font-size: 10px; margin-top: 2px; }
+  .stu-btns { width: 100%; gap: 6px; margin-top: 8px; flex-wrap: wrap; display: grid; grid-template-columns: repeat(2, 1fr); }
+  .sbtn { font-size: 10px; padding: 7px 8px; width: 100%; justify-content: center; border-radius: 999px; }
+  .stu-note { display: none; }
+  .bottom-bar { padding: 12px; gap: 10px; align-items: stretch; }
+  .bottom-left { font-size: 12px; width: 100%; }
+  .bottom-right { width: 100%; display: flex; gap: 8px; }
+  .btn-all, .btn-save { flex: 1; justify-content: center; font-size: 12px; padding: 10px 12px; }
+  .class-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+  <div class="spinner"></div>
+  <div class="overlay-text" id="overlayText">Đang tải...</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="absentModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">📋 Báo vắng nhanh</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-label">Copy & gửi vào nhóm</div>
+    <div class="modal-text" id="absentText"></div>
+    <div class="modal-actions">
+      <button class="btn-copy" id="copyBtn" onclick="copyAbsent()">Copy nội dung</button>
+    </div>
+    <div class="modal-hint">Nội dung đã được format sẵn theo chuẩn nhóm XVNT</div>
+  </div>
+</div>
+
+<div class="screen active" id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="login-brand-pill"><div class="brand-dot"></div><span>APOLLO ENGLISH · XÔ VIẾT NGHỆ TĨNH</span></div>
+      <h1>Điểm danh<br/>học sinh 📋</h1>
+      <p>Đăng nhập để bắt đầu ca làm</p>
+    </div>
+    <div class="login-card">
+      <label class="login-label">Email đăng nhập</label>
+      <div class="login-input-wrap">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+        <input class="login-input" type="email" id="emailInput" placeholder="your@email.com" autocomplete="email" autofocus/>
+      </div>
+      <button class="login-btn" id="loginBtn" onclick="handleLogin()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Đăng nhập
+      </button>
+      <div class="login-error" id="loginError"><span id="loginErrorText"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="appScreen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">A</div>
+      <div><div class="topbar-name">Điểm Danh</div><div class="topbar-center">Apollo XVNT</div></div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-pill" onclick="handleLogout()">
+        <div class="u-avatar" id="uAvatar">?</div>
+        <div class="u-name" id="uName">---</div>
+        <div class="u-role" id="uRole">TA</div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()" title="Đăng xuất">⎋</button>
+    </div>
+  </div>
+
+  <div class="day-banner">
+    <div class="day-banner-left">
+      <div class="day-badge" id="dayBadge">Thứ ?</div>
+      <div>
+        <div class="day-banner-text" id="dayBannerText">Đang xác định ngày...</div>
+        <div class="day-banner-sub" id="dayBannerSub"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Danh sách lớp học</div>
+        <div class="page-sub" id="classMeta">Chọn lớp để điểm danh</div>
+      </div>
+      <div class="search-box">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="classSearch" placeholder="Tìm lớp..." oninput="renderClasses()"/>
+      </div>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="ftab active" onclick="setFilter('all',this)">Tất cả</button>
+      <button class="ftab" onclick="setFilter('KDG',this)">🧒 KDG</button>
+      <button class="ftab" onclick="setFilter('PRI',this)">📚 PRI</button>
+      <button class="ftab" onclick="setFilter('SEC',this)">🎓 SEC</button>
+    </div>
+
+    <div class="class-grid" id="classGrid">
+      <div class="empty"><svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><p>Đang tải lớp học...</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="attendanceScreen">
+  <div class="att-topbar">
+    <button class="btn-back" onclick="backToClasses()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Quay lại
+    </button>
+    <div class="att-class-info">
+      <div class="att-class-name" id="attName">---</div>
+      <div class="att-class-code" id="attCode">---</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span class="progress-label">Tiến độ điểm danh</span>
+      <span class="progress-pct" id="progPct">0%</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progBar" style="width:0%"></div></div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-pill"><div class="dot dot-total"></div>Tổng: <strong id="stTotal">0</strong></div>
+    <div class="stat-pill"><div class="dot dot-present"></div>Có mặt: <strong id="stPresent">0</strong></div>
+    <div class="stat-pill"><div class="dot dot-absent"></div>Vắng: <strong id="stAbsent">0</strong></div>
+    <div class="stat-pill"><div class="dot dot-late"></div>Trễ: <strong id="stLate">0</strong></div>
+    <div class="stat-pill"><div class="dot dot-permit"></div>Phép: <strong id="stPermit">0</strong></div>
+  </div>
+
+  <div class="stu-list" id="stuList"></div>
+
+  <div class="bottom-bar">
+    <div class="bottom-left">Đã điểm: <strong id="doneCnt">0</strong>/<strong id="totalCnt">0</strong> học sinh</div>
+    <div class="bottom-right">
+      <button class="btn-all" onclick="markAllPresent()">Tất cả có mặt</button>
+      <button class="btn-save" id="saveBtn" onclick="doSave()">Lưu điểm danh</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzM9haJuzC2eS5COt6R6xlzp4ZiuWnsvNflMbMSsM8Kb5ZMEDSj4BV-VT1RnRq3uAWhJw/exec';
+
+function getTodayPattern(){
+  const d=new Date().getDay();
+  if(d===2||d===4) return 35;
+  if(d===3||d===5) return 46;
+  if(d===6||d===0) return 70;
+  return null;
+}
+function getDayLabel(d){ return {0:'Chủ nhật',1:'Thứ 2',2:'Thứ 3',3:'Thứ 4',4:'Thứ 5',5:'Thứ 6',6:'Thứ 7'}[d]||''; }
+function updateDayBanner(){
+  const d=new Date().getDay(), pat=getTodayPattern(), patMap={35:'T3 & T5',46:'T4 & T6',70:'T7 & CN'};
+  $('dayBadge').textContent=getDayLabel(d);
+  if(pat){ $('dayBannerText').textContent=`Hiển thị lớp ${patMap[pat]}`; $('dayBannerSub').textContent='Chỉ hiện lớp học hôm nay — bấm "Tất cả" để xem tất cả'; }
+  else { $('dayBannerText').textContent='Hôm nay không có lớp lịch cố định'; $('dayBannerSub').textContent='Đang hiển thị tất cả lớp'; }
+}
+const COLORS=[['#f72585','#7209b7'],['#e63946','#c1121f'],['#457b9d','#1d3557'],['#2d9c5f','#1a5e38'],['#e07b00','#9a5500'],['#6c3fc5','#3d1e7a'],['#0096c7','#005f8a'],['#d62828','#9b1b1b']];
+function avatarColor(name){let h=0;for(let c of name)h=(h*31+c.charCodeAt(0))%COLORS.length;return COLORS[h]}
+
+let user=null, classes=[], activeFilter='all', students=[], attMap={}, curClass=null;
+const $=id=>document.getElementById(id);
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0)}
+function showLoad(t='Đang tải...'){$('overlayText').textContent=t;$('overlay').classList.add('show')}
+function hideLoad(){$('overlay').classList.remove('show')}
+function toast(msg,type='info',dur=3000){ const t=$('toast');t.innerHTML=msg;t.className='toast show '+type; clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),dur)}
+function initials(n){if(!n)return'?';const p=n.trim().split(' ');return p.length>1?(p[0][0]+p[p.length-1][0]).toUpperCase():n[0].toUpperCase()}
+function todayStr(){return new Date().toISOString().split('T')[0]}
+async function apiGet(p){const r=await fetch(API_URL+'?'+new URLSearchParams(p));return r.json()}
+async function apiPost(b){const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(b)});return r.json()}
+function confetti(){ const colors=['#E63946','#f72585','#457b9d','#2d9c5f','#e07b00','#6c3fc5']; for(let i=0;i<40;i++){ const el=document.createElement('div');el.className='confetti-piece'; el.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[i%colors.length]};transform:rotate(${Math.random()*360}deg);animation-delay:${Math.random()*.5}s;animation-duration:${.8+Math.random()*.8}s`; document.body.appendChild(el);setTimeout(()=>el.remove(),2000); } }
+
+function getShortName(name){
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 2) return parts.join(' ');
+  return parts.slice(-2).join(' ');
+}
+
+function showAbsentModal(className, absentList){
+  const parts = String(className || '').split(' - ').map(s => s.trim()).filter(Boolean);
+
+  // Bỏ phần đầu tiên (XVT), chỉ giữ từ PRI1 trở đi
+  const shortClass = parts.length > 1 ? parts.slice(1).join(' - ') : className;
+
+  let text = '';
+  if(absentList.length === 0){
+    text = `${shortClass}\n✅ Tất cả học sinh có mặt!`;
+  } else {
+    const names = absentList.map(s => getShortName(s.name)).join(', ');
+    text = `Dạ ${shortClass} vắng ${names} ạ`;
+  }
+
+  $('absentText').textContent = text;
+  $('copyBtn').innerHTML = `Copy nội dung`;
+  $('copyBtn').className = 'btn-copy';
+  $('absentModal').classList.add('show');
+}
+function closeModal(){$('absentModal').classList.remove('show')}
+function copyAbsent(){
+  const text=$('absentText').textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    $('copyBtn').innerHTML='✅ Đã copy!';
+    $('copyBtn').className='btn-copy copied';
+    setTimeout(()=>{
+      $('copyBtn').innerHTML='Copy nội dung';
+      $('copyBtn').className='btn-copy';
+    },2000);
+  }).catch(()=>{
+    const el=document.createElement('textarea');
+    el.value=text; document.body.appendChild(el);
+    el.select(); document.execCommand('copy');
+    document.body.removeChild(el);
+    $('copyBtn').innerHTML='✅ Đã copy!';
+    $('copyBtn').className='btn-copy copied';
+  });
+}
+$('absentModal').addEventListener('click', e => { if(e.target === $('absentModal')) closeModal(); });
+
+async function handleLogin(){
+  const email=$('emailInput').value.trim(); const errEl=$('loginError'); errEl.classList.remove('show');
+  if(!email){$('loginErrorText').textContent='Vui lòng nhập email';errEl.classList.add('show');return}
+  $('loginBtn').disabled=true; showLoad('Đang đăng nhập...');
+  try{
+    const res=await apiGet({action:'login',email});
+    if(res.success){ user=res.user; localStorage.setItem('apollo_user',JSON.stringify(user)); setUserUI(); toast(`Chào ${user.name}! 👋`,'ok'); await loadClasses(); showScreen('appScreen'); updateDayBanner(); }
+    else { $('loginErrorText').textContent=res.message||'Đăng nhập thất bại'; errEl.classList.add('show'); }
+  } catch(e){ $('loginErrorText').textContent='Không kết nối được server'; errEl.classList.add('show'); }
+  finally{ hideLoad();$('loginBtn').disabled=false; }
+}
+$('emailInput').addEventListener('keydown',e=>{if(e.key==='Enter')handleLogin()});
+function setUserUI(){ $('uName').textContent=user.name; $('uRole').textContent=user.role; $('uAvatar').textContent=initials(user.name); }
+function handleLogout(){ if(!confirm('Đăng xuất?'))return; localStorage.removeItem('apollo_user'); user=null; $('emailInput').value=''; showScreen('loginScreen'); }
+
+async function loadClasses(){
+  showLoad('Đang tải lớp...');
+  try{
+    const res=await apiGet({action:'getClasses'});
+    if(res.success){ classes=res.data.filter(c => { const type = (c['Type']||'').toLowerCase(); return type === 'main' || type === ''; }); $('classMeta').textContent=`${classes.length} lớp Main đang hoạt động`; renderClasses(); }
+  } catch(e){ toast('Lỗi tải danh sách lớp','err') }
+  finally{ hideLoad() }
+}
+function setFilter(f,el){ activeFilter=f; document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); renderClasses(); }
+function renderClasses(){
+  const q=$('classSearch').value.toLowerCase(); const todayPat = getTodayPattern();
+  let list=classes.filter(c=>{ const n=c['Class Name']||''; const code=c['Class Code']||''; const matchQ=n.toLowerCase().includes(q)||code.toLowerCase().includes(q); const level=n.split(' - ')[0]||''; const matchF=activeFilter==='all'||level.toUpperCase().startsWith(activeFilter); const dp = Number(c['Day Pattern']); const matchDay = !todayPat || q || activeFilter!=='all' || dp === todayPat; return matchQ && matchF && matchDay; });
+  const grid=$('classGrid');
+  if(!list.length){ grid.innerHTML=`<div class="empty"><svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>Không có lớp hôm nay</p><small style="font-size:12px;color:var(--text3);display:block;margin-top:6px">Bấm filter hoặc tìm kiếm để xem lớp khác</small></div>`; return; }
+  grid.innerHTML=list.map(c=>{ const name=c['Class Name']||''; const code=c['Class Code']||''; const level=name.split(' - ')[0]||''; const lup=level.toUpperCase(); const isKDG=lup.startsWith('KDG'),isPRI=lup.startsWith('PRI'); const stripeClass=isKDG?'stripe-kdg':isPRI?'stripe-pri':'stripe-sec'; const levelClass=isKDG?'level-kdg':isPRI?'level-pri':'level-sec'; const dp=c['Day Pattern']; const dayMap={70:'T7 & CN',46:'T4 & T6',35:'T3 & T5'}; const dayLabel=dayMap[dp]||'DP'+dp; return `<div class="class-card" onclick="openClass('${code}')"><div class="cc-stripe ${stripeClass}"></div><div class="cc-top"><span class="cc-level ${levelClass}">${level}</span><span class="cc-day">📅 ${dayLabel}</span></div><div class="cc-name">${name}</div><div class="cc-code">${code}</div><div class="cc-bottom"><div class="cc-students">Chạm để điểm danh</div><div class="cc-arrow">→</div></div></div>`; }).join('');
+}
+
+async function openClass(code){
+  curClass=classes.find(c=>c['Class Code']===code); if(!curClass)return;
+  $('attName').textContent=curClass['Class Name']; $('attCode').textContent=curClass['Class Code']; showScreen('attendanceScreen'); await loadAll();
+}
+async function loadAll(){
+  showLoad('Đang tải học sinh...');
+  try{
+    const code=curClass['Class Code'],date=todayStr();
+    const [sRes,aRes]=await Promise.all([ apiGet({action:'getStudents',classCode:code}), apiGet({action:'getAttendance',classCode:code,date}) ]);
+    if(sRes.success)students=sRes.data; attMap=aRes.success?aRes.data:{}; renderStudents();
+  } catch(e){ toast('Lỗi tải dữ liệu','err') }
+  finally{ hideLoad() }
+}
+async function onDateChange(){
+  if(!curClass)return;
+  showLoad('Đang tải điểm danh...');
+  try{ const res=await apiGet({action:'getAttendance',classCode:curClass['Class Code'],date:todayStr()}); attMap=res.success?res.data:{}; renderStudents(); }
+  catch(e){ toast('Lỗi tải điểm danh','err') }
+  finally{ hideLoad() }
+}
+function renderStudents(){
+  const list=$('stuList');
+  if(!students.length){ list.innerHTML=`<div class="empty"><svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><p>Không có học sinh</p></div>`; updateStats(); return; }
+  list.innerHTML=students.map((s,i)=>{ const att=attMap[s.id]||{status:'',note:''}; const st=att.status||''; const rowClass=st?`s-${st.toLowerCase()}`:''; const [c1,c2]=avatarColor(s.name); const btns=[{k:'Present',label:'✓ Có mặt'},{k:'Absent',label:'✗ Vắng'},{k:'Late',label:'⏰ Trễ'},{k:'Permit',label:'📋 Phép'}].map(b=>`<button class="sbtn${st===b.k?' on-'+b.k.toLowerCase():''}" onclick="setSt('${s.id}','${b.k}')">${b.label}</button>`).join(''); return `<div class="stu-row ${rowClass}" id="r-${s.id}"><div class="stu-num">${i+1}</div><div class="stu-avatar" style="background:linear-gradient(135deg,${c1},${c2})">${initials(s.name)}</div><div class="stu-info"><div class="stu-name">${s.name}</div><div class="stu-eng">${s.englishName||'—'}</div></div><div class="stu-btns">${btns}</div><input class="stu-note" type="text" placeholder="Ghi chú..." value="${att.note||''}" onchange="setNote('${s.id}',this.value)"/></div>`; }).join(''); updateStats();
+}
+function setSt(id,st){
+  if(!attMap[id])attMap[id]={status:'',note:''};
+  attMap[id].status=st;
+  const row=$(`r-${id}`); row.className=`stu-row s-${st.toLowerCase()}`;
+  const map=['Present','Absent','Late','Permit'];
+  row.querySelectorAll('.sbtn').forEach((b,i)=>{ b.className='sbtn'+(map[i]===st?' on-'+st.toLowerCase():''); });
+  updateStats();
+}
+function setNote(id,note){ if(!attMap[id])attMap[id]={status:'',note:''}; attMap[id].note=note; }
+function markAllPresent(){ students.forEach(s=>setSt(s.id,'Present')); toast('Đã đánh dấu tất cả có mặt ✅','ok') }
+function updateStats(){
+  let p=0,a=0,l=0,pe=0,done=0;
+  students.forEach(s=>{ const att=attMap[s.id]; if(!att||!att.status)return; done++; if(att.status==='Present')p++; else if(att.status==='Absent')a++; else if(att.status==='Late')l++; else if(att.status==='Permit')pe++; });
+  const total=students.length,pct=total?Math.round(done/total*100):0;
+  $('stTotal').textContent=total; $('stPresent').textContent=p; $('stAbsent').textContent=a; $('stLate').textContent=l; $('stPermit').textContent=pe; $('doneCnt').textContent=done; $('totalCnt').textContent=total; $('progPct').textContent=pct+'%'; $('progBar').style.width=pct+'%';
+}
+async function doSave(){
+  const undone=students.filter(s=>!attMap[s.id]?.status);
+  if(undone.length&&!confirm(`Còn ${undone.length} học sinh chưa điểm danh. Tiếp tục?`))return;
+  $('saveBtn').disabled=true; showLoad('Đang lưu...');
+  const list=students.map(s=>({ studentId:s.id, studentName:s.name, status:attMap[s.id]?.status||'', note:attMap[s.id]?.note||'' })).filter(x=>x.status);
+  try{
+    const res=await apiPost({ action:'saveAttendance', classCode:curClass['Class Code'], className:curClass['Class Name'], date:todayStr(), attendanceList:list, taEmail:user.email });
+    if(res.success){
+      confetti();
+      const absentList = students.filter(s => { const st = attMap[s.id]?.status; return st === 'Absent' || st === 'Late'; });
+      setTimeout(()=> showAbsentModal(curClass['Class Name'], absentList), 400);
+      toast('Đã lưu thành công','ok');
+    } else toast(res.message||'Lưu thất bại','err');
+  } catch(e){ toast('Không kết nối được server','err') }
+  finally{ hideLoad(); $('saveBtn').disabled=false; }
+}
+function backToClasses(){ curClass=null; students=[]; attMap={}; showScreen('appScreen'); }
+(function(){ const s=localStorage.getItem('apollo_user'); if(s){ try{ user=JSON.parse(s); setUserUI(); loadClasses().then(()=>{ showScreen('appScreen'); updateDayBanner() }) }catch(e){ localStorage.removeItem('apollo_user') } }})();
+</script>
+</body>
+</html>
